@@ -4,6 +4,7 @@
 
 from xrlint.node import DatasetNode
 from xrlint.plugins.core.plugin import plugin
+from xrlint.plugins.core.rules._bounds import get_bounds_var_names
 from xrlint.rule import RuleContext, RuleOp
 from xrlint.util.formatting import format_item
 
@@ -17,11 +18,13 @@ from xrlint.util.formatting import format_item
 class CoordsForDims(RuleOp):
     def validate_dataset(self, ctx: RuleContext, node: DatasetNode):
         dataset = node.dataset
+        bounds_var_names = get_bounds_var_names(dataset)
 
-        # Get data variable dimensions
+        # Get data variable dimensions (excluding coordinate bounds variables)
         data_var_dims = set()
-        for v in dataset.data_vars.values():
-            data_var_dims.update(v.dims)
+        for name, v in dataset.data_vars.items():
+            if name not in bounds_var_names:
+                data_var_dims.update(v.dims)
         if not data_var_dims:
             return
 
