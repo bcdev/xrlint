@@ -33,6 +33,24 @@ valid_dataset_2 = xr.Dataset(
     coords={"time": time_coord},
 )
 
+valid_dataset_3 = xr.Dataset(
+    data_vars={
+        "lat_bounds": xr.DataArray([[0, 1], [1, 2], [2, 3]], dims=("lat", "bounds"))
+    },
+    coords={
+        "lat": xr.DataArray(
+            [0.5, 1.5, 2.5],
+            dims="lat",
+            attrs={
+                "standard_name": "latitude",
+                "long_name": "latitude",
+                "units": "degrees_north",
+                "bounds": "lat_bounds",
+            },
+        )
+    },
+)
+
 invalid_dataset_0 = xr.Dataset(
     attrs={},
     data_vars={"chl": xr.DataArray([1, 2, 3], dims="time", attrs={})},
@@ -72,6 +90,7 @@ VarDescTest = RuleTester.define_test(
         RuleTest(dataset=valid_dataset_0),
         RuleTest(dataset=valid_dataset_1),
         RuleTest(dataset=valid_dataset_2, kwargs={"attrs": ["description"]}),
+        RuleTest(dataset=valid_dataset_3),
     ],
     invalid=[
         RuleTest(

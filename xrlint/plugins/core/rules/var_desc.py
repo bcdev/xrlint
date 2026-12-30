@@ -4,6 +4,7 @@
 
 from xrlint.node import VariableNode
 from xrlint.plugins.core.plugin import plugin
+from xrlint.plugins.core.rules._bounds import get_bounds_var_names
 from xrlint.rule import RuleContext, RuleOp
 from xrlint.util.schema import schema
 
@@ -42,8 +43,10 @@ class VarDesc(RuleOp):
         self._attrs = attrs if attrs is not None else DEFAULT_ATTRS
 
     def validate_variable(self, ctx: RuleContext, node: VariableNode):
-        if node.name not in ctx.dataset.data_vars:
-            # This rule applies to data variables only
+        if node.name not in ctx.dataset.data_vars or node.name in get_bounds_var_names(
+            ctx.dataset
+        ):
+            # This rule applies to data variables only (excluding coordinate bounds)
             return
 
         var_attrs = node.array.attrs

@@ -20,6 +20,20 @@ del valid_dataset_2.t.attrs["units"]
 valid_dataset_3 = valid_dataset_1.copy()
 valid_dataset_3.t.attrs["grid_mapping_name"] = "latitude_longitude"
 
+valid_dataset_4 = xr.Dataset(
+    attrs={"title": "lat-bounds"},
+    coords={
+        "lat": xr.DataArray(
+            [0.5, 1.5, 2.5],
+            dims="lat",
+            attrs={"units": "degrees_north", "bounds": "lat_bounds"},
+        )
+    },
+    data_vars={
+        "lat_bounds": xr.DataArray([[0, 1], [1, 2], [2, 3]], dims=("lat", "bounds"))
+    },
+)
+
 invalid_dataset_0 = valid_dataset_1.copy()
 invalid_dataset_0.t.attrs = {}
 
@@ -38,6 +52,7 @@ VarUnitsTest = RuleTester.define_test(
         RuleTest(dataset=valid_dataset_1),
         RuleTest(dataset=valid_dataset_2),
         RuleTest(dataset=valid_dataset_3),
+        RuleTest(dataset=valid_dataset_4),
     ],
     invalid=[
         RuleTest(dataset=invalid_dataset_0, expected=["Missing attribute 'units'."]),
