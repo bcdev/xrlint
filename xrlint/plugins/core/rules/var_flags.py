@@ -148,7 +148,8 @@ def _check_values(values: Any) -> tuple[bool, int | None]:
         isinstance(values, np.ndarray) and values.ndim == 1
     ):
         count = len(values)
-        return all(isinstance(v, int) for v in values), count if count >= 1 else None
+        type_ok = all(isinstance(v, (int, np.integer)) for v in values)
+        return type_ok, count if count >= 1 else None
     return False, None
 
 
