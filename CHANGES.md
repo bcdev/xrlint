@@ -2,6 +2,11 @@
 
 ## Version 0.7.0 (in development)
 
+### Fixes
+
+- Fixed false `var-flags` errors when `flag_values` or `flag_masks` contain
+  NumPy integers, as when reading a NetCDF file. (#85)
+
 ### Documentation
 
 - Migrated from MkDocs/Material to Zensical with the classic theme and

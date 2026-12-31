@@ -42,6 +42,12 @@ del valid_dataset_2.sensor_status_qc.attrs["flag_masks"]
 valid_dataset_3 = valid_dataset_1.copy()
 del valid_dataset_3.sensor_status_qc.attrs["flag_values"]
 
+# NetCDF readers return flag attributes as NumPy integer arrays.
+valid_dataset_4 = valid_dataset_1.copy()
+flag_attrs = valid_dataset_4.sensor_status_qc.attrs
+for attr in ("flag_values", "flag_masks"):
+    flag_attrs[attr] = np.asarray(flag_attrs[attr])
+
 # Invalid, because flag_meanings are needed
 invalid_dataset_0 = valid_dataset_1.copy()
 del invalid_dataset_0.sensor_status_qc.attrs["flag_meanings"]
@@ -77,6 +83,12 @@ invalid_dataset_7["sensor_status_qc"] = valid_dataset_1.sensor_status_qc.astype(
     np.float64
 )
 
+# Invalid, because only the masks are an integer array
+invalid_dataset_8 = valid_dataset_4.copy()
+invalid_dataset_8.sensor_status_qc.attrs["flag_values"] = flag_attrs[
+    "flag_values"
+].astype(float)
+
 VarFlagsTest = RuleTester.define_test(
     "var-flags",
     VarFlags,
@@ -85,6 +97,7 @@ VarFlagsTest = RuleTester.define_test(
         RuleTest(dataset=valid_dataset_1),
         RuleTest(dataset=valid_dataset_2),
         RuleTest(dataset=valid_dataset_3),
+        RuleTest(dataset=valid_dataset_4),
     ],
     invalid=[
         RuleTest(dataset=invalid_dataset_0, expected=2),
@@ -95,5 +108,6 @@ VarFlagsTest = RuleTester.define_test(
         RuleTest(dataset=invalid_dataset_5, expected=1),
         RuleTest(dataset=invalid_dataset_6, expected=1),
         RuleTest(dataset=invalid_dataset_7, expected=1),
+        RuleTest(dataset=invalid_dataset_8, expected=1),
     ],
 )
